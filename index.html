@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Scan for Price is a UK mobile Progressive Web App (PWA) for visual price comparison. Point your phone camera to identify products and compare live UK retail prices and secondhand benchmarks in GBP.">
+  <title>Scan for Price | UK Visual Price Comparison PWA</title>
+  <style>
+    :root {
+      --bg-light: #f8fafc;
+      --bg-dark: #0b1120;
+      --surface-light: #ffffff;
+      --surface-dark: #111c33;
+      --surface-alt-light: #f1f5f9;
+      --surface-alt-dark: #182542;
+      --text-light: #0f172a;
+      --text-dark: #f1f5f9;
+      --muted-light: #475569;
+      --muted-dark: #94a3b8;
+      --border-light: #cbd5e1;
+      --border-dark: #253454;
+      --brand-light: #0f4c81;
+      --brand-dark: #38bdf8;
+      --brand-text-light: #ffffff;
+      --brand-text-dark: #071321;
+      --accent-light: #047857;
+      --accent-dark: #34d399;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-alt: var(--surface-alt-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --border: var(--border-light);
+      --brand: var(--brand-light);
+      --brand-text: var(--brand-text-light);
+      --accent: var(--accent-light);
+
+      color-scheme: light dark;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-alt: var(--surface-alt-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --border: var(--border-dark);
+        --brand: var(--brand-dark);
+        --brand-text: var(--brand-text-dark);
+        --accent: var(--accent-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-alt: light-dark(var(--surface-alt-light), var(--surface-alt-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --brand: light-dark(var(--brand-light), var(--brand-dark));
+        --brand-text: light-dark(var(--brand-text-light), var(--brand-text-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      accent-color: var(--brand);
+      scroll-behavior: smooth;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-block-size: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    .skip-link:focus-visible {
+      position: fixed;
+      inset-block-start: 0.75rem;
+      inset-inline-start: 0.75rem;
+      z-index: 100;
+      padding: 0.75rem 1rem;
+      background: var(--brand);
+      color: var(--brand-text);
+      border-radius: 0.5rem;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    :where(a:any-link, button, summary):focus-visible {
+      outline: 3px solid var(--brand);
+      outline-offset: 3px;
+      border-radius: 0.25rem;
+    }
+
+    .container {
+      width: min(100% - 2rem, 66rem);
+      margin-inline: auto;
+    }
+
+    header {
+      border-block-end: 1px solid var(--border);
+      background-color: var(--surface);
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-block: 1rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 700;
+      font-size: 1.125rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .brand-badge {
+      display: inline-grid;
+      place-items: center;
+      inline-size: 2rem;
+      block-size: 2rem;
+      border-radius: 0.5rem;
+      background: var(--brand);
+      color: var(--brand-text);
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    nav ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 2.75rem;
+    }
+
+    nav a:hover {
+      color: var(--text);
+      text-decoration: underline;
+    }
+
+    main {
+      flex: 1;
+    }
+
+    section {
+      padding-block: clamp(2.5rem, 4vw + 1rem, 4.5rem);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+      gap: 2.5rem;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--brand);
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-block-end: 1rem;
+    }
+
+    h1 {
+      font-size: clamp(1.85rem, 1.2rem + 2.4vw, 3rem);
+      line-height: 1.15;
+      margin-block: 0 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      font-size: clamp(1.35rem, 1rem + 1.2vw, 2rem);
+      line-height: 1.25;
+      margin-block: 0 1rem;
+    }
+
+    h3 {
+      font-size: 1.125rem;
+      margin-block: 0 0.5rem;
+    }
+
+    .lead {
+      font-size: 1.075rem;
+      color: var(--muted);
+      margin-block: 0 1.5rem;
+      max-inline-size: 56ch;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-block-size: 2.75rem;
+      padding: 0.65rem 1.25rem;
+      border-radius: 0.5rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: var(--brand-text);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .preview-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.25rem;
+      container-type: inline-size;
+    }
+
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding-block-end: 0.75rem;
+      border-block-end: 1px solid var(--border);
+      margin-block-end: 1rem;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .pill-live {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .sample-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .sample-item {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.85rem;
+      border-radius: 0.75rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+
+    .sample-name {
+      font-weight: 600;
+      display: block;
+    }
+
+    .sample-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .sample-price {
+      text-align: end;
+    }
+
+    .price-main {
+      font-weight: 700;
+      font-size: 1.05rem;
+      display: block;
+    }
+
+    .price-sub {
+      font-size: 0.8rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .preview-note {
+      margin: 0.9rem 0 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .surface-band {
+      background: var(--surface);
+      border-block: 1px solid var(--border);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr));
+      gap: 1.25rem;
+      list-style: none;
+      margin: 1.5rem 0 0;
+      padding: 0;
+    }
+
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .step-num {
+      display: inline-grid;
+      place-items: center;
+      inline-size: 1.85rem;
+      block-size: 1.85rem;
+      border-radius: 999px;
+      background: var(--brand);
+      color: var(--brand-text);
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-block-end: 0.75rem;
+    }
+
+    .faq-list {
+      display: grid;
+      gap: 0.75rem;
+      margin-block-start: 1.25rem;
+    }
+
+    details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 0.25rem 1.1rem;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      padding-block: 0.85rem;
+      min-block-size: 2.75rem;
+      display: flex;
+      align-items: center;
+    }
+
+    details p {
+      margin: 0 0 1rem;
+      color: var(--muted);
+    }
+
+    footer {
+      border-block-start: 1px solid var(--border);
+      background: var(--surface);
+      padding-block: 2rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+    }
+
+    footer a {
+      color: var(--text);
+    }
+
+    .disclosure {
+      margin-block: 1rem 0;
+      padding-block-start: 1rem;
+      border-block-start: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+
+    @media (pointer: coarse) {
+      .btn, nav a, summary {
+        min-block-size: 3rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+  <header>
+    <div class="container header-inner">
+      <a class="brand" href="#main-content">
+        <span class="brand-badge" aria-hidden="true">£</span>
+        <span>Scan for Price</span>
+      </a>
+      <nav aria-label="Primary">
+        <ul>
+          <li><a href="#how-it-works">How It Works</a></li>
+          <li><a href="#categories">UK Categories</a></li>
+          <li><a href="#faq">FAQ &amp; Disclosure</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">UK Mobile Price Comparison PWA (GBP)</span>
+          <h1 id="main-content" tabindex="-1">Point your camera. Compare UK retail &amp; resale prices instantly.</h1>
+          <p class="lead">
+            Scan for Price helps UK shoppers, home-movers, and bargain hunters identify electronics, appliances, and everyday items through their mobile browser—showing side-by-side UK retail offers and secondhand market benchmarks with direct merchant links.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#how-it-works">See How It Works</a>
+            <a class="btn btn-secondary" href="https://github.com/npmSteven/scan-for-price">View Project on GitHub</a>
+          </div>
+        </div>
+
+        <aside class="preview-card" aria-label="Example UK scan comparison">
+          <div class="preview-header">
+            <span>Example Room Scan (GBP)</span>
+            <span class="pill-live">UK Retailers + Resale</span>
+          </div>
+          <ul class="sample-list" role="list">
+            <li class="sample-item">
+              <div>
+                <span class="sample-name">PlayStation 5 Slim Disc Edition</span>
+                <span class="sample-meta">Electronics &amp; Gaming • UK Retail Comparison</span>
+              </div>
+              <div class="sample-price">
+                <span class="price-main">£479.00 new</span>
+                <span class="price-sub">~£330–£370 used</span>
+              </div>
+            </li>
+            <li class="sample-item">
+              <div>
+                <span class="sample-name">Ninja Foodi Dual Zone Air Fryer</span>
+                <span class="sample-meta">Kitchen Appliances • UK Retail Comparison</span>
+              </div>
+              <div class="sample-price">
+                <span class="price-main">£149.99 new</span>
+                <span class="price-sub">~£75–£95 used</span>
+              </div>
+            </li>
+            <li class="sample-item">
+              <div>
+                <span class="sample-name">Dyson V11 Cordless Vacuum</span>
+                <span class="sample-meta">Home &amp; Floorcare • UK Retail Comparison</span>
+              </div>
+              <div class="sample-price">
+                <span class="price-main">£399.00 new</span>
+                <span class="price-sub">~£160–£210 used</span>
+              </div>
+            </li>
+          </ul>
+          <p class="preview-note">Illustrative UK pricing examples. Live merchant offers and direct purchase links update daily via partner feeds.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="how-it-works" class="surface-band">
+      <div class="container">
+        <h2>How Scan for Price Works</h2>
+        <p class="lead">Built as a fast, no-download Progressive Web App for iOS Safari and Android Chrome across the United Kingdom.</p>
+        <ol class="card-grid" role="list">
+          <li class="card">
+            <span class="step-num" aria-hidden="true">1</span>
+            <h3>Scan in Browser</h3>
+            <p>Open the web app on your phone and pan across a room, shop shelf, or car boot table—or tap any item for a sharp close-up.</p>
+          </li>
+          <li class="card">
+            <span class="step-num" aria-hidden="true">2</span>
+            <h3>Identify Exact Model</h3>
+            <p>Visual recognition matches the brand, model, and category against UK product catalogues and visual references.</p>
+          </li>
+          <li class="card">
+            <span class="step-num" aria-hidden="true">3</span>
+            <h3>Compare &amp; Buy in GBP</h3>
+            <p>See live UK retailer prices alongside secondhand market ranges, and click straight through to trusted UK merchants to buy.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="categories">
+      <div class="container">
+        <h2>Built for UK Retail &amp; Everyday Shopping</h2>
+        <ul class="card-grid" role="list">
+          <li class="card">
+            <h3>Consumer Electronics &amp; Gaming</h3>
+            <p>Consoles, laptops, cameras, audio gear, and accessories compared across major UK electrical retailers and resale markets.</p>
+          </li>
+          <li class="card">
+            <h3>Home &amp; Kitchen Appliances</h3>
+            <p>Coffee machines, air fryers, vacuums, and small appliances matched by exact model and UK specification.</p>
+          </li>
+          <li class="card">
+            <h3>Furniture, DIY &amp; Homeware</h3>
+            <p>Tools, lighting, home furnishings, and garden gear for home-moving inventories and bargain hunting.</p>
+          </li>
+          <li class="card">
+            <h3>Secondhand &amp; Car Boot Finds</h3>
+            <p>Quickly check current UK retail replacement cost and typical resale value while browsing shops and local markets.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="faq" class="surface-band">
+      <div class="container">
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <details name="faq">
+            <summary>Which regions and currencies are supported?</summary>
+            <p>Scan for Price is built exclusively for the United Kingdom market, displaying retail comparisons and secondhand benchmarks in GBP (£).</p>
+          </details>
+          <details name="faq">
+            <summary>How are UK retailer prices kept up to date?</summary>
+            <p>Retail catalogue prices and stock availability are refreshed daily from official UK merchant partner feeds, complemented by live market checks for secondhand items.</p>
+          </details>
+          <details name="faq">
+            <summary>How does Scan for Price make money? (Affiliate Disclosure)</summary>
+            <p>Scan for Price is a free UK price comparison utility. When you click a retailer link to view or buy a product, we may earn an affiliate commission from partner networks such as Awin, CJ Affiliate, or eBay Partner Network at no extra cost to you.</p>
+          </details>
+          <details name="faq">
+            <summary>What happens to my camera images?</summary>
+            <p>Camera frames are used strictly to identify products and return price comparisons. We do not sell personal data or store identifiable personal information from scans.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <span>&copy; 2026 Scan for Price (UK)</span>
+        <div class="footer-links">
+          <a href="mailto:mail@stevenrafferty.net">Contact: mail@stevenrafferty.net</a>
+          <a href="https://github.com/npmSteven/scan-for-price">GitHub</a>
+        </div>
+      </div>
+      <p class="disclosure">
+        <strong>Affiliate Disclosure:</strong> Scan for Price participates in UK retail affiliate programmes (including Awin and CJ Affiliate). Outbound merchant links may generate a referral commission on qualifying purchases, supporting free access to the comparison tool.
+      </p>
+    </div>
+  </footer>
+</body>
+</html>
